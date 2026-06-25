@@ -1,0 +1,27 @@
+const express = require('express') ;
+const authRoutes = require('./routers/auth.route') ;
+const productRoutes = require('./routers/product.route') ;
+const cookieParser = require('cookie-parser') ;
+const cartRoute = require('./routers/cart.route')
+const reviewRoute = require('./routers/review.route')
+
+
+
+
+const app = express() ;
+
+
+app.use(express.json()) ;
+app.use(cookieParser()) ;
+
+
+app.use('/api/auth' , authRoutes)
+app.use('/api/seller' , productRoutes)
+app.use('/api/buyer' , productRoutes)
+app.use('/api/cart', cartRoute)
+app.use('/api/review' , reviewRoute)
+
+
+
+
+module.exports = app ;
