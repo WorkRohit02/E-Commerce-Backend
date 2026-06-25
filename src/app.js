@@ -4,6 +4,7 @@ const productRoutes = require('./routers/product.route') ;
 const cookieParser = require('cookie-parser') ;
 const cartRoute = require('./routers/cart.route')
 const reviewRoute = require('./routers/review.route')
+const orderRoute = require('./routers/order.route')
 
 
 
@@ -20,6 +21,7 @@ app.use('/api/seller' , productRoutes)
 app.use('/api/buyer' , productRoutes)
 app.use('/api/cart', cartRoute)
 app.use('/api/review' , reviewRoute)
+app.use('/api/orders', orderRoute)
 
 
 
