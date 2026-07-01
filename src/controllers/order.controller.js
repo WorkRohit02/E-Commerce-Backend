@@ -1,6 +1,7 @@
 const orderModel = require('../models/order.model')
 const userModel = require('../models/user.model')
 const productModel = require('../models/product.model')
+const { sendOrderConfirmationEmail } = require('../services/email.service')
 
 
 async function createOrder(req, res) {
@@ -30,6 +31,11 @@ async function createOrder(req, res) {
         });
 
         await order.save();
+
+        const user = await userModel.findById(decoded.id);
+        if (user && user.email) {
+            await sendOrderConfirmationEmail(user, order);
+        }
 
         res.status(201).json({
             message: "Order Created Successfully",
