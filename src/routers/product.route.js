@@ -2,16 +2,17 @@ const express = require('express')
 const router = express() 
 const productController = require('../controllers/product.controller')
 const { authSeller , authBuyer} = require('../middlewares/auth.middleware')
+const upload = require('../middlewares/upload.middleware')
 
 
 //              SELLER
 
 
-router.post('/products/create' , authSeller , productController.createProduct)
+router.post('/products/create' , authSeller , upload.single('image') , productController.createProduct)
 
 router.get('/products/list' , authSeller ,  productController.getOwnProducts)
 
-// router.get('/products/own/:id' , productController.getSingleProduct)                 EDIT PRODUCT
+router.put('/products/:id' , authSeller , upload.single('image') , productController.editProduct)
 
 router.delete('/products/delete/:id' , authSeller , productController.deleteProduct)
 

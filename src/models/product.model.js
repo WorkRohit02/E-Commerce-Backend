@@ -23,14 +23,15 @@ const productSchema = mongoose.Schema({
         required: true
     },
 
-    // images:{
-    //     type : String,
-    // },
+    images:{
+        type : String,
+        required: true
+    },
 
-    // category:{
-    //     type : String,
-    //     required: true
-    // },
+    category:{
+        type : String,
+        required: true
+    },
 
     seller:{
         type : mongoose.Schema.Types.ObjectId,

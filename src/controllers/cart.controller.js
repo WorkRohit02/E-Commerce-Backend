@@ -122,10 +122,9 @@ async function deleteFromCart(req,res){
 async function deleteCart(req,res){
 
     try {
-        const { id } = req.params;
         const userId = req.user.id;
 
-        const cart = await cartModel.findOne({ user: userId });
+        const cart = await cartModel.findOneAndDelete({ user: userId });
 
         if (!cart) {
             return res.status(404).json({
@@ -133,16 +132,8 @@ async function deleteCart(req,res){
             });
         }
 
-        const product = await cartModel.findByIdAndDelete(id);
-
-        if (!product) {
-            return res.status(404).json({
-                message: "Cart not found"
-            });
-        }
-
         res.status(200).json({
-            message: "Cart deleted successfully"
+            message: "Cart cleared successfully"
         });
 
     } catch (err) {
@@ -150,7 +141,6 @@ async function deleteCart(req,res){
             message: err.message
         });
     }
-
 
 }
 

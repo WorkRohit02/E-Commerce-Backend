@@ -1,6 +1,8 @@
 const productModel = require('../models/product.model')
 const userModel = require('../models/user.model')
 const jwt = require('jsonwebtoken')
+const {uploadFile} = require('../services/storage.service')
+
 
 
 async function createProduct(req,res){
@@ -12,8 +14,10 @@ async function createProduct(req,res){
         const decoded = jwt.verify(token , process.env.JWT_SECRET) ;
         const seller = await userModel.findById(decoded.id) ;
 
-        // category -> to add later
-        const {name, description, price, stock} = req.body 
+        const {name, description, price, stock, images, category} = req.body 
+        const file = req.file ;
+
+        const pdphoto = await uploadFile(file.buffer.toString('base64')) ;
 
         const product = new productModel({
 
@@ -21,8 +25,8 @@ async function createProduct(req,res){
             description,
             price,
             stock,
-            // images,
-            // category,
+            images: pdphoto.url,
+            category,
             seller: decoded.id
 
         })
@@ -85,6 +89,54 @@ async function deleteProduct(req,res){
 }
 
 
+async function editProduct(req, res) {
+    try {
+        const { id } = req.params;
+        const { name, description, price, stock, category } = req.body;
+        const file = req.file;
+
+        // Check if product exists
+        const product = await productModel.findById(id);
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        if (product.seller.toString() !== req.user.id) {
+            return res.status(403).json({
+                message: "You can only edit your own products"
+            });
+        }
+
+        if (name) product.name = name;
+        if (description) product.description = description;
+        if (price) product.price = price;
+        if (stock !== undefined) product.stock = stock;
+        if (category) product.category = category;
+
+        if (file) {
+            const pdphoto = await uploadFile(file.buffer.toString('base64'));
+            product.images = pdphoto.url;
+        }
+
+        await product.save();
+
+        res.status(200).json({
+            message: "Product updated successfully",
+            product
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: err.message
+        });
+    }
+
+}
+
+
 async function searchProductsS(req, res) {
     try {
 
@@ -122,7 +174,9 @@ async function searchProductsS(req, res) {
 
 async function getAllProducts(req,res){
 
-    const products = await productModel.find();
+    const products = await productModel.aggregate([
+        { $sample: { size: await productModel.countDocuments() } }
+    ]);
 
     res.status(200).json({
         message: "Products fetched successfully",
@@ -180,4 +234,4 @@ async function searchProductsB(req, res) {
 
 
 
-module.exports = {createProduct, getOwnProducts, deleteProduct, getAllProducts , getSingleProduct , searchProductsB , searchProductsS}
+module.exports = {createProduct, getOwnProducts, deleteProduct, getAllProducts , getSingleProduct , searchProductsB , searchProductsS, editProduct}

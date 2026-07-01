@@ -3,26 +3,26 @@ const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 
 
-async function register(req,res){
+async function register(req, res) {
 
-    const {username, email, password, role} = req.body ;
+    const { username, email, password, role } = req.body;
 
     const userExist = await userModel.findOne({
 
-        $or:[
-            {username:username},
-            {email:email}
+        $or: [
+            { username: username },
+            { email: email }
         ]
 
     })
 
-    if(userExist){
+    if (userExist) {
         return res.status(400).json({
-            message:"User Already Exists"
+            message: "User Already Exists"
         })
     }
 
-    const hashPassword = await bcrypt.hash(password, 10) ;
+    const hashPassword = await bcrypt.hash(password, 10);
 
 
     const user = new userModel({
@@ -32,7 +32,7 @@ async function register(req,res){
         role
     })
 
-    await user.save() ;
+    await user.save();
 
     const token = jwt.sign({
         id: user._id,
@@ -40,7 +40,7 @@ async function register(req,res){
     }, process.env.JWT_SECRET)
 
 
-    res.cookie('token', token) ;
+    res.cookie('token', token);
     res.status(200).json({
         message: "User Registered Successfully",
     })
@@ -49,28 +49,28 @@ async function register(req,res){
 }
 
 
-async function login(req,res){
+async function login(req, res) {
 
-    const {username, email, password} = req.body ;
+    const { username, email, password } = req.body;
 
     const user = await userModel.findOne({
 
         $or: [
-            {username:username},
-            {email: email}
+            { username: username },
+            { email: email }
         ]
 
     })
 
-    if(!user){
-        return res.status(400).json({message:"User Doesn't Exist"})
+    if (!user) {
+        return res.status(400).json({ message: "User Doesn't Exist" })
     }
 
     const isPassword = await bcrypt.compare(password, user.password)
 
 
-    if(!isPassword){
-        return res.status(400).json({message:"Password is Incorrect"})
+    if (!isPassword) {
+        return res.status(400).json({ message: "Password is Incorrect" })
     }
 
 
@@ -79,10 +79,10 @@ async function login(req,res){
         role: user.role
     }, process.env.JWT_SECRET)
 
-    
-    res.cookie('token', token) ;
+
+    res.cookie('token', token);
     res.status(200).json({
-        message:"Login Successfully",
+        message: "Login Successfully",
         // role: user.role
     })
 
@@ -90,19 +90,19 @@ async function login(req,res){
 
 
 
-async function logout(req,res){
+async function logout(req, res) {
 
-    res.clearCookie('token') ;
+    res.clearCookie('token');
 
     res.status(200).json({
-        message:"User Logged Out Successfully"
+        message: "User Logged Out Successfully"
     })
 
 }
 
 
 
-async function profile(req,res){
+async function profile(req, res) {
 
     try {
         const token = req.cookies.token;
@@ -119,7 +119,7 @@ async function profile(req,res){
         }
 
         res.status(200).json({
-            user: { id: user._id, username: user.username, email: user.email, propic: user.propic }
+            user: { id: user._id, username: user.username, email: user.email, role: user.role, propic: user.propic }
         });
 
     } catch (error) {
@@ -130,4 +130,4 @@ async function profile(req,res){
 
 
 
-module.exports = {register , login , logout, profile}
+module.exports = { register, login, logout, profile }

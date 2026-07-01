@@ -5,10 +5,11 @@ const productModel = require('../models/product.model')
 
 async function createOrder(req, res) {
     try {
-        const { products, totalAmount, shippingAddress } = req.body;
+        const { products, shippingAddress } = req.body;
         const decoded = req.user;
 
-        // Validate products exist
+        // Validate products exist and calculate total amount
+        let calculatedTotal = 0;
         for (let item of products) {
             const product = await productModel.findById(item.product);
             if (!product) {
@@ -16,12 +17,13 @@ async function createOrder(req, res) {
                     message: `Product ${item.product} not found`
                 });
             }
+            calculatedTotal += item.price * item.quantity;
         }
 
         const order = new orderModel({
             user: decoded.id,
             products,
-            totalAmount,
+            totalAmount: calculatedTotal,
             shippingAddress,
             orderStatus: 'placed',
             paymentStatus: 'pending'

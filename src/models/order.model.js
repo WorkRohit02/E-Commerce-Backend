@@ -64,8 +64,8 @@ const orderSchema = new mongoose.Schema({
         country: String
     },
 
-    paymentId: String,       // Razorpay Payment ID
-    orderId: String,         // Razorpay Order ID
+    razorpayPaymentId: String,
+    razorpayOrderId: String,
 
 }, {
     timestamps: true

@@ -9,11 +9,10 @@ router.post('/add/:productId' , authBuyer, cartController.addToCart);
 router.get('/see' , authBuyer, cartController.getCart)
 
 
-//  below not working 
 
-router.delete('/delete/:id' , authBuyer , cartController.deleteFromCart)
+router.delete('/delete/:productId' , authBuyer , cartController.deleteFromCart)
 
-router.delete('/delete/all' , authBuyer , cartController.deleteCart)
+router.delete('/delete-all' , authBuyer , cartController.deleteCart)
 
 
 

@@ -21,8 +21,28 @@ const userSchema = new mongoose.Schema({
 
     role:{
         type: String,
-        enum: ['buyer','seller'],
+        enum: ['buyer','seller','admin'],
         required: true 
+    },
+
+    isBlocked: {
+        type: Boolean,
+        default: false
+    },
+
+    isApproved: {
+        type: Boolean,
+        default: true
+    },
+
+    propic: {
+        type: String,
+        default: null
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
     }
 
 })
