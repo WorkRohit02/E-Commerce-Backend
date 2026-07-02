@@ -26,19 +26,19 @@ async function register(req, res) {
     const hashPassword = await bcrypt.hash(password, 10);
 
 
+    const user = new userModel({
+        username,
+        email,
+        password: hashPassword,
+        role
+    })
+
     const verificationToken = jwt.sign({
         id: user._id,
         purpose: 'email-verification'
     }, process.env.JWT_SECRET, { expiresIn: '1d' })
 
-    const user = new userModel({
-        username,
-        email,
-        password: hashPassword,
-        role,
-        emailVerificationToken: verificationToken
-    })
-
+    user.emailVerificationToken = verificationToken;
     await user.save();
 
     const token = jwt.sign({
@@ -160,7 +160,7 @@ async function profile(req, res) {
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const userModel = require('../models/user.model');
-        const user = await userModel.findById(decoded.id).select('username email propic');
+        const user = await userModel.findById(decoded.id).select('username email role propic');
 
         if (!user) {
             return res.status(401).json({ message: "Not logged in" });

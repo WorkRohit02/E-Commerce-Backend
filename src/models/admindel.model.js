@@ -1,6 +1,6 @@
 const mongoose = require('mongoose') ;
 
-const admindel = new mongoose.Schema({
+const admindelSchema = new mongoose.Schema({
 
     pdId:{
         type:String,
@@ -15,6 +15,6 @@ const admindel = new mongoose.Schema({
 
 })
 
-const delModel = mongoose.model('user', admindelSchema) ;
+const delModel = mongoose.model('admindel', admindelSchema) ;
 
 module.exports = delModel ;
